@@ -24,6 +24,12 @@ public class Customer extends BaseEntity {
 
     private String tradeName;
 
+   @Column(name = "branchId")
+   private Long branchId;
+
+    @Column(name = "driving_license", length = 50)
+    private String drivingLicense;
+
   
     private String code;
 
@@ -175,7 +181,15 @@ public class Customer extends BaseEntity {
 
     public void setTradeName(String tradeName) {
         this.tradeName = tradeName;
-    }       
+    }
+
+    public String getDrivingLicense() {
+        return drivingLicense;
+    }
+
+    public void setDrivingLicense(String drivingLicense) {
+        this.drivingLicense = drivingLicense;
+    }
 
 
 } 

@@ -1,5 +1,6 @@
 package com.example.demo.dto.customer;
 
+import com.example.demo.dto.customer.ContactPersonDTO;
 import com.example.demo.entity.customer.CustomerType;
 import com.example.demo.entity.customer.CustomerStatus;
 import com.example.demo.entity.common.Address;
@@ -14,6 +15,8 @@ public class CreateCustomerRequest {
     private String name;
     private String code;
     private String email;
+
+    private String drivingLicense;
 
     @NotBlank(message = "Phone is required")
     private String phone;
@@ -129,5 +132,13 @@ public class CreateCustomerRequest {
 
     public void setBranchId(Long branchId) {
         this.branchId = branchId;
-    }   
-} 
+    }
+
+    public String getDrivingLicense() {
+        return drivingLicense;
+    }
+
+    public void setDrivingLicense(String drivingLicense) {
+        this.drivingLicense = drivingLicense;
+    }
+}

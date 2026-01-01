@@ -14,7 +14,10 @@ import com.example.demo.repository.CustomerRepository;
 import com.example.demo.repository.CustomerUserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,7 +39,9 @@ public class CustomerService {
     private final CustomerRepository customerRepository;
     private final CustomerUserRepository customerUserRepository;
         private final PasswordEncoder passwordEncoder;
-    
+
+
+
     @Autowired
     public CustomerService(CustomerRepository customerRepository,
     CustomerUserRepository customerUserRepository,
@@ -117,7 +122,8 @@ public class CustomerService {
         customer.setCode(request.getCode());
         customer.setEmail(request.getEmail());
         customer.setPhone(request.getPhone());
-       
+        customer.setDrivingLicense(request.getDrivingLicense());
+
         // Addresses
         customer.setShippingAddress(request.getShippingAddress());
         customer.setBillingAddress(request.getBillingAddress());
@@ -150,7 +156,11 @@ public class CustomerService {
         if (request.getName() != null) customer.setName(request.getName());
         if (request.getEmail() != null) customer.setEmail(request.getEmail());
         if (request.getPhone() != null) customer.setPhone(request.getPhone());
-        
+        if (request.getDrivingLicense() != null) {
+            customer.setDrivingLicense(request.getDrivingLicense());
+        }
+
+
         // Addresses
         if (request.getShippingAddress() != null) customer.setShippingAddress(request.getShippingAddress());
         if (request.getBillingAddress() != null) customer.setBillingAddress(request.getBillingAddress());
@@ -187,6 +197,7 @@ public class CustomerService {
         response.setName(customer.getName());
         response.setCode(customer.getCode());
         response.setEmail(customer.getEmail());
+        response.setDrivingLicense(customer.getDrivingLicense());
         response.setPhone(customer.getPhone());
         response.setGstin(customer.getGstin());
         response.setPan(customer.getPan());
@@ -248,6 +259,7 @@ public class CustomerService {
         customer.setPan(request.getPan());
         customer.setType(CustomerType.valueOf(request.getType()));
         customer.setStatus(CustomerStatus.valueOf(request.getStatus()));
+        customer.setDrivingLicense(request.getDrivingLicense());
 
         // Update addresses
         customer.setBillingAddress(request.getBillingAddress());
@@ -278,6 +290,7 @@ public class CustomerService {
         return customerResponses;
     }
 
+    @CacheEvict(value = "customers", allEntries = true)
     public CustomerUserResponse createCustomerUser(CreateCustomerUserRequest request) {
         // 1. Fetch Customer by request.getCustomerId()
         Customer customer = customerRepository.findById(request.getCustomerId())
@@ -308,4 +321,20 @@ public class CustomerService {
         response.setRole(customerUser.getRole());
         return response;
     }
+
+    @Cacheable(
+            value = "customers",
+            key = "'page=' + #page + ':size=' + #size"
+    )
+    public Page<CustomerResponse> getCustomers(int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Customer> customers = customerRepository.findAll(pageable);
+
+        return customers.map(this::convertToResponse);
+    }
+
+
+
+
 }

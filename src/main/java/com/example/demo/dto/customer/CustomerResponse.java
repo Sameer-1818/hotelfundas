@@ -10,6 +10,7 @@ public class CustomerResponse {
     private String name;
     private String code;
     private String email;
+    private String drivingLicense;
     private String phone;
     private String gstin;
     private String pan;
@@ -132,5 +133,13 @@ public class CustomerResponse {
 
     public void setType(String type) {
         this.type = type;
-    }   
-} 
+    }
+
+    public String getDrivingLicense() {
+        return drivingLicense;
+    }
+
+    public void setDrivingLicense(String drivingLicense) {
+        this.drivingLicense = drivingLicense;
+    }
+}
